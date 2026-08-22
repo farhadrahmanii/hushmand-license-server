@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\IssueLicenseRequest;
 use App\Models\License;
 use App\Models\Plan;
+use App\Services\LicenseAdminService;
 use App\Services\LicenseIssuer;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -47,5 +49,32 @@ class LicenseController extends Controller
             ->with('issued_key', $issued['raw_key'])
             ->with('issued_prefix', $issued['license']->key_prefix)
             ->with('success', 'License issued. Copy the key now — it will not be shown again.');
+    }
+
+    public function revoke(Request $request, License $license, LicenseAdminService $admin): RedirectResponse
+    {
+        $admin->revokeLicense($license, $request->user()?->id, 'Revoked from license portal');
+
+        return redirect()
+            ->route('licenses.index')
+            ->with('success', 'License revoked. Active ERP installs will fail on next revalidate.');
+    }
+
+    public function suspend(Request $request, License $license, LicenseAdminService $admin): RedirectResponse
+    {
+        $admin->suspendLicense($license, $request->user()?->id, 'Suspended from license portal');
+
+        return redirect()
+            ->route('licenses.index')
+            ->with('success', 'License suspended.');
+    }
+
+    public function reactivate(Request $request, License $license, LicenseAdminService $admin): RedirectResponse
+    {
+        $admin->reactivateLicense($license, $request->user()?->id, 'Reactivated from license portal');
+
+        return redirect()
+            ->route('licenses.index')
+            ->with('success', 'License reactivated.');
     }
 }

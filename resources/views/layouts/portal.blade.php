@@ -19,6 +19,13 @@
         .btn { display: inline-block; background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; text-decoration: none; }
         .btn:hover { background: var(--brand-dark); }
         .btn-ghost { background: transparent; color: inherit; border: 1px solid currentColor; }
+        .btn-danger { background: #b42318; }
+        .btn-danger:hover { background: #912018; }
+        .btn-sm { padding: 6px 10px; font-size: 13px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .status-revoked { color: #b42318; font-weight: 600; }
+        .status-suspended { color: #b54708; font-weight: 600; }
+        .status-active { color: #027a48; font-weight: 600; }
         .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; }
         .alert-ok { background: #ecfdf3; color: #166534; }
         .alert-err { background: #fef2f2; color: #991b1b; }

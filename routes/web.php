@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Portal\InstallationController;
 use App\Http\Controllers\Portal\LicenseController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,4 +22,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/licenses', [LicenseController::class, 'index'])->name('licenses.index');
     Route::get('/licenses/create', [LicenseController::class, 'create'])->name('licenses.create');
     Route::post('/licenses', [LicenseController::class, 'store'])->name('licenses.store');
+    Route::post('/licenses/{license}/revoke', [LicenseController::class, 'revoke'])->name('licenses.revoke');
+    Route::post('/licenses/{license}/suspend', [LicenseController::class, 'suspend'])->name('licenses.suspend');
+    Route::post('/licenses/{license}/reactivate', [LicenseController::class, 'reactivate'])->name('licenses.reactivate');
+    Route::post('/installations/{installation}/revoke', [InstallationController::class, 'revoke'])->name('installations.revoke');
 });
