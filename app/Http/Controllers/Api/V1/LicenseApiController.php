@@ -34,25 +34,26 @@ class LicenseApiController extends Controller
 
     public function health(): JsonResponse
     {
-        $publicKey = null;
         try {
             $publicKey = LicenseSigner::publicKeyFromSecret((string) config('license.signing_secret'));
+            $ok = true;
         } catch (\Throwable) {
             $publicKey = null;
+            $ok = false;
         }
 
         return response()->json([
-            'status' => true,
+            'status' => $ok,
             'message' => 'ok',
             'data' => [
-                'ok' => true,
+                'ok' => $ok,
                 'kid' => (string) config('license.key_id'),
                 'public_key' => $publicKey,
                 'issuer' => rtrim((string) config('license.issuer'), '/'),
                 'product' => 'hushmand-erp',
             ],
             'error' => null,
-        ]);
+        ], $ok ? 200 : 503);
     }
 
     private function run(Request $request, string $action): JsonResponse

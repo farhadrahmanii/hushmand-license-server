@@ -243,7 +243,11 @@ class LicenseActivationService
 
         $host = parse_url($value, PHP_URL_HOST);
 
-        return is_string($host) ? $host : '';
+        if (! is_string($host) || $host === '') {
+            return '';
+        }
+
+        return str_ends_with($host, '.') ? substr($host, 0, -1) : $host;
     }
 
     private function makeToken(License $license, Installation $installation, string $jti): string
