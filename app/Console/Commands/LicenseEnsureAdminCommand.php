@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 
 class LicenseEnsureAdminCommand extends Command
 {
@@ -17,8 +16,8 @@ class LicenseEnsureAdminCommand extends Command
 
     public function handle(): int
     {
-        $email = (string) ($this->option('email') ?: env('LICENSE_ADMIN_EMAIL', 'admin@hushmand.tech'));
-        $password = (string) ($this->option('password') ?: env('LICENSE_ADMIN_PASSWORD', ''));
+        $email = (string) ($this->option('email') ?: config('license.admin_email'));
+        $password = (string) ($this->option('password') ?: config('license.admin_password'));
         $name = (string) $this->option('name');
 
         if ($password === '') {
@@ -27,10 +26,13 @@ class LicenseEnsureAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $user = User::query()->firstOrNew(['email' => $email]);
-        $user->name = $name;
-        $user->password = Hash::make($password);
-        $user->save();
+        User::query()->updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => $name,
+                'password' => $password,
+            ],
+        );
 
         $this->info('Portal admin ready: '.$email);
 
