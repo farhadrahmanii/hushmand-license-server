@@ -91,21 +91,14 @@ class LicenseActivationService
         }
 
         $instanceId = (string) $input['instance_id'];
-        $other = Installation::query()->where('instance_id', $instanceId)->where('license_id', '!=', $license->id)->first();
-        if ($other !== null) {
-            $this->log($license->id, null, $input, $requestId, $ip, $eventType, 'rejected', 'instance_mismatch');
 
-            return $this->error(403, 'instance_mismatch');
-        }
-
-        $installation = Installation::query()
-            ->where('license_id', $license->id)
-            ->where('instance_id', $instanceId)
-            ->first();
+        // One ERP install UUID is unique globally. Trial → enterprise (or any key
+        // change) reuses that UUID, so activate must move the row to the new license.
+        $installation = Installation::query()->where('instance_id', $instanceId)->first();
 
         if ($eventType === 'revalidate') {
-            if ($installation === null) {
-                $this->log($license->id, null, $input, $requestId, $ip, $eventType, 'rejected', 'instance_mismatch');
+            if ($installation === null || (int) $installation->license_id !== (int) $license->id) {
+                $this->log($license->id, $installation?->id, $input, $requestId, $ip, $eventType, 'rejected', 'instance_mismatch');
 
                 return $this->error(403, 'instance_mismatch');
             }
@@ -116,7 +109,39 @@ class LicenseActivationService
             }
         }
 
-        if ($installation === null) {
+        if ($installation !== null && (int) $installation->license_id !== (int) $license->id) {
+            if ($eventType !== 'activate') {
+                $this->log($license->id, $installation->id, $input, $requestId, $ip, $eventType, 'rejected', 'instance_mismatch');
+
+                return $this->error(403, 'instance_mismatch');
+            }
+
+            $activeOnNew = Installation::query()
+                ->where('license_id', $license->id)
+                ->where('status', 'active')
+                ->count();
+            if ($activeOnNew >= (int) $license->max_activations) {
+                $this->log($license->id, $installation->id, $input, $requestId, $ip, $eventType, 'rejected', 'limit_exceeded');
+
+                return $this->error(403, 'limit_exceeded');
+            }
+
+            $this->log(
+                (int) $installation->license_id,
+                $installation->id,
+                $input,
+                $requestId,
+                $ip,
+                'transfer',
+                'success',
+                'moved_to_new_license',
+            );
+
+            $installation->license_id = $license->id;
+            $installation->status = 'active';
+            $installation->deactivated_at = null;
+            $installation->activated_at = now();
+        } elseif ($installation === null) {
             $activeCount = Installation::query()->where('license_id', $license->id)->where('status', 'active')->count();
             if ($activeCount >= (int) $license->max_activations) {
                 $this->log($license->id, null, $input, $requestId, $ip, $eventType, 'rejected', 'limit_exceeded');
