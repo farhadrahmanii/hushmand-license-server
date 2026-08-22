@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Support\EnvFile;
+use App\Support\LicenseDefaults;
 use Illuminate\Console\Command;
 
 class LicenseEnsureAdminCommand extends Command
@@ -16,8 +18,8 @@ class LicenseEnsureAdminCommand extends Command
 
     public function handle(): int
     {
-        $email = (string) ($this->option('email') ?: config('license.admin_email'));
-        $password = (string) ($this->option('password') ?: config('license.admin_password'));
+        $email = (string) ($this->option('email') ?: LicenseDefaults::ADMIN_EMAIL);
+        $password = (string) ($this->option('password') ?: LicenseDefaults::ADMIN_PASSWORD);
         $name = (string) $this->option('name');
 
         if ($password === '') {
@@ -26,13 +28,13 @@ class LicenseEnsureAdminCommand extends Command
             return self::FAILURE;
         }
 
-        User::query()->updateOrCreate(
-            ['email' => $email],
-            [
-                'name' => $name,
-                'password' => $password,
-            ],
-        );
+        EnvFile::set('LICENSE_ADMIN_EMAIL', $email);
+        EnvFile::set('LICENSE_ADMIN_PASSWORD', $password);
+
+        $user = User::query()->firstOrNew(['email' => $email]);
+        $user->name = $name;
+        $user->password = $password;
+        $user->save();
 
         $this->info('Portal admin ready: '.$email);
 
