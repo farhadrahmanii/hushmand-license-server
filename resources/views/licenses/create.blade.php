@@ -3,9 +3,14 @@
 @section('title', 'Issue license')
 
 @section('content')
-<div class="card" style="max-width:520px;">
-    <h1>Issue a license key</h1>
-    <p class="lead">The full key is shown once. Send it to the customer to activate ERP in the License screen.</p>
+<div class="card" style="max-width:560px;">
+    <h1>Give a customer a key</h1>
+    <p class="lead">Three steps. No commands. The customer only pastes the key in ERP → License.</p>
+    <ol class="lead" style="padding-inline-start:18px;">
+        <li>Fill the form and click Issue key.</li>
+        <li>Copy the HS- key (shown once).</li>
+        <li>Send it to the customer (email, WhatsApp, paper).</li>
+    </ol>
 
     <form method="POST" action="{{ route('licenses.store') }}">
         @csrf
@@ -22,7 +27,7 @@
                     {{ $plan->name }} ({{ $plan->term }})
                 </option>
             @empty
-                <option value="" disabled>No plans — run php artisan license:catalog:seed</option>
+                <option value="" disabled selected>No plans yet — ask IT to seed the catalog</option>
             @endforelse
         </select>
 

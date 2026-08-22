@@ -9,7 +9,8 @@ The Ed25519 **private** key lives only here (`LICENSE_SIGNING_SECRET`).
 ```bash
 cp .env.example .env
 php artisan key:generate
-php artisan license:keys:generate   # paste secret into this .env; public key into the ERP
+php artisan license:keys:generate   # first install only — never on a live portal that already has a secret
+php artisan license:keys:public     # print the public key for the current secret (ERP .env)
 php artisan migrate
 php artisan license:catalog:seed
 php artisan license:admin:ensure

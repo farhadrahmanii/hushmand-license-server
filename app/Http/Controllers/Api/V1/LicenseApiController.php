@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Services\LicenseActivationService;
+use App\Support\LicenseSigner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -33,10 +34,23 @@ class LicenseApiController extends Controller
 
     public function health(): JsonResponse
     {
+        $publicKey = null;
+        try {
+            $publicKey = LicenseSigner::publicKeyFromSecret((string) config('license.signing_secret'));
+        } catch (\Throwable) {
+            $publicKey = null;
+        }
+
         return response()->json([
             'status' => true,
             'message' => 'ok',
-            'data' => ['ok' => true],
+            'data' => [
+                'ok' => true,
+                'kid' => (string) config('license.key_id'),
+                'public_key' => $publicKey,
+                'issuer' => rtrim((string) config('license.issuer'), '/'),
+                'product' => 'hushmand-erp',
+            ],
             'error' => null,
         ]);
     }

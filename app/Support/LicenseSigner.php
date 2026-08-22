@@ -34,6 +34,16 @@ class LicenseSigner
         ];
     }
 
+    public static function publicKeyFromSecret(string $secretKeyB64): string
+    {
+        $secret = base64_decode($secretKeyB64, true);
+        if ($secret === false || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+            throw new \RuntimeException('LICENSE_SIGNING_SECRET is invalid.');
+        }
+
+        return base64_encode(sodium_crypto_sign_publickey_from_secretkey($secret));
+    }
+
     public function base64UrlEncode(string $raw): string
     {
         return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');

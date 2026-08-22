@@ -141,7 +141,8 @@ class LicenseActivationService
             $installation->activated_at = now();
         }
 
-        $domain = (string) ($input['domain'] ?? '');
+        $domain = $this->resolveDomain((string) ($input['domain'] ?? ''), (string) ($input['app_url'] ?? ''));
+        $input['domain'] = $domain !== '' ? $domain : ($input['domain'] ?? null);
         if ($license->bind_domain && $installation->exists && $installation->domain && $domain !== '' && $installation->domain !== $domain) {
             $this->log($license->id, $installation->id, $input, $requestId, $ip, $eventType, 'rejected', 'domain_mismatch');
 
@@ -149,7 +150,7 @@ class LicenseActivationService
         }
 
         $installation->domain = $domain !== '' ? $domain : $installation->domain;
-        $installation->app_url = $input['app_url'] ?? $installation->app_url;
+        $installation->app_url = $this->resolveAppUrl((string) ($input['app_url'] ?? ''), $domain) ?: $installation->app_url;
         $installation->hostname = $input['hostname'] ?? $installation->hostname;
         $installation->ip = $ip;
         $installation->app_version = $input['app_version'] ?? $installation->app_version;
@@ -209,6 +210,42 @@ class LicenseActivationService
         return null;
     }
 
+    private function resolveDomain(string $domain, string $appUrl): string
+    {
+        $host = $this->hostFromValue($domain);
+        if ($host !== '') {
+            return $host;
+        }
+
+        return $this->hostFromValue($appUrl);
+    }
+
+    private function resolveAppUrl(string $appUrl, string $domain): string
+    {
+        $appUrl = rtrim(trim($appUrl), '/');
+        if ($appUrl !== '') {
+            return $appUrl;
+        }
+
+        return $domain !== '' ? 'https://'.$domain : '';
+    }
+
+    private function hostFromValue(string $value): string
+    {
+        $value = strtolower(trim($value));
+        if ($value === '') {
+            return '';
+        }
+
+        if (! str_contains($value, '://')) {
+            $value = 'https://'.$value;
+        }
+
+        $host = parse_url($value, PHP_URL_HOST);
+
+        return is_string($host) ? $host : '';
+    }
+
     private function makeToken(License $license, Installation $installation, string $jti): string
     {
         $now = time();
@@ -235,6 +272,7 @@ class LicenseActivationService
             'max_activations' => $license->max_activations,
             'max_domains' => $license->max_domains,
             'key_prefix' => $license->key_prefix,
+            'domain' => $installation->domain,
         ];
 
         return $this->signer->sign(

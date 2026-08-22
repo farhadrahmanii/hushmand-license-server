@@ -30,6 +30,7 @@
                     <th>Plan</th>
                     <th>Status</th>
                     <th>Installs</th>
+                    <th>Domain</th>
                     <th>Expires</th>
                 </tr>
             </thead>
@@ -41,6 +42,17 @@
                         <td>{{ $license->plan?->name ?? $license->term }}</td>
                         <td>{{ $license->status }}</td>
                         <td>{{ $license->installations->where('status', 'active')->count() }} / {{ $license->max_activations }}</td>
+                        <td>
+                            @php($activeInstalls = $license->installations->where('status', 'active'))
+                            @forelse ($activeInstalls as $install)
+                                <div>{{ $install->displayDomain() !== '' ? $install->displayDomain() : '—' }}</div>
+                                @if (is_string($install->app_url) && $install->app_url !== '')
+                                    <span style="color:#5f6f7a">{{ $install->app_url }}</span>
+                                @endif
+                            @empty
+                                —
+                            @endforelse
+                        </td>
                         <td>{{ $license->expires_at?->toDateString() ?? 'Lifetime' }}</td>
                     </tr>
                 @endforeach

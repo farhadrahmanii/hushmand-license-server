@@ -16,6 +16,7 @@ class LicenseGenerateKeysCommand extends Command
         [$secret, $public] = LicenseSigner::generateKeyPair();
 
         $this->warn('Put LICENSE_SIGNING_SECRET in this server .env only. Never commit it. Never put it on the ERP.');
+        $this->warn('If this portal already has a secret, stop. Use php artisan license:keys:public instead — generate creates a new pair and breaks existing ERPs.');
         $this->newLine();
         $this->line('LICENSE_SIGNING_KEY_ID=2026-08');
         $this->line('LICENSE_SIGNING_SECRET='.$secret);

@@ -9,7 +9,7 @@
         * { box-sizing: border-box; }
         body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); }
         .top { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color: #fff; }
-        .wrap { max-width: 960px; margin: 28px auto; padding: 0 16px; }
+        .wrap { max-width: 1100px; margin: 28px auto; padding: 0 16px; }
         .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
         h1 { margin: 0 0 8px; font-size: 22px; }
         p.lead { margin: 0 0 18px; color: var(--muted); }

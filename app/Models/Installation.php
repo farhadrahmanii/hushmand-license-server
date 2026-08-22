@@ -23,6 +23,17 @@ class Installation extends Model
         ];
     }
 
+    public function displayDomain(): string
+    {
+        if (is_string($this->domain) && $this->domain !== '') {
+            return $this->domain;
+        }
+
+        $host = parse_url((string) $this->app_url, PHP_URL_HOST);
+
+        return is_string($host) ? $host : '';
+    }
+
     public function license(): BelongsTo
     {
         return $this->belongsTo(License::class);
