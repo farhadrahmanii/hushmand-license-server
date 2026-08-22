@@ -45,4 +45,9 @@ class License extends Model
     {
         return $this->hasMany(Installation::class);
     }
+
+    public function statusEvents(): HasMany
+    {
+        return $this->hasMany(LicenseStatusEvent::class)->orderByDesc('id');
+    }
 }

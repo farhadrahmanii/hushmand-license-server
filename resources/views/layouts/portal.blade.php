@@ -22,7 +22,16 @@
         .btn-danger { background: #b42318; }
         .btn-danger:hover { background: #912018; }
         .btn-sm { padding: 6px 10px; font-size: 13px; }
-        .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        th { width: 180px; color: var(--muted); font-weight: 600; vertical-align: top; }
+        .admin-password-modal { border: 0; border-radius: var(--radius); padding: 0; max-width: 440px; width: calc(100% - 32px); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2); }
+        .admin-password-modal::backdrop { background: rgba(15, 23, 42, 0.45); }
+        .admin-password-modal__form { padding: 22px; margin: 0; }
+        .admin-password-modal__title { margin: 0 0 8px; font-size: 20px; }
+        .admin-password-modal__message { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+        .admin-password-modal__label { display: block; font-weight: 600; margin: 0 0 6px; font-size: 14px; }
+        .admin-password-modal__input { width: 100%; margin-bottom: 16px; }
+        .admin-password-modal__actions { display: flex; justify-content: flex-end; gap: 10px; }
         .status-revoked { color: #b42318; font-weight: 600; }
         .status-suspended { color: #b54708; font-weight: 600; }
         .status-active { color: #027a48; font-weight: 600; }
@@ -55,5 +64,8 @@
         @endif
         @yield('content')
     </main>
+    @auth
+        @include('components.admin-password-modal')
+    @endauth
 </body>
 </html>

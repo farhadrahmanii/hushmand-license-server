@@ -66,7 +66,7 @@
 
                     <th>Expires</th>
 
-                    <th>Actions</th>
+                    <th></th>
 
                 </tr>
 
@@ -82,7 +82,7 @@
 
                         <td>{{ $license->customer?->name }}<br><span style="color:#5f6f7a">{{ $license->customer?->email }}</span></td>
 
-                        <td>{{ $license->key_prefix }}</td>
+                        <td><a href="{{ route('licenses.show', $license) }}">{{ $license->key_prefix }}</a></td>
 
                         <td>{{ $license->plan?->name ?? $license->term }}</td>
 
@@ -106,25 +106,7 @@
 
                             @forelse ($activeInstalls as $install)
 
-                                <div style="margin-bottom:8px;">
-
-                                    <div>{{ $install->displayDomain() !== '' ? $install->displayDomain() : '—' }}</div>
-
-                                    @if (is_string($install->app_url) && $install->app_url !== '')
-
-                                        <span style="color:#5f6f7a">{{ $install->app_url }}</span>
-
-                                    @endif
-
-                                    <form method="POST" action="{{ route('installations.revoke', $install) }}" style="margin-top:4px;" onsubmit="return confirm('Revoke this installation? ERP will fail revalidate for this install.');">
-
-                                        @csrf
-
-                                        <button class="btn btn-danger btn-sm" type="submit">Revoke install</button>
-
-                                    </form>
-
-                                </div>
+                                <div>{{ $install->displayDomain() !== '' ? $install->displayDomain() : '—' }}</div>
 
                             @empty
 
@@ -136,61 +118,7 @@
 
                         <td>{{ $license->expires_at?->toDateString() ?? 'Lifetime' }}</td>
 
-                        <td>
-
-                            <div class="actions">
-
-                                @if ($license->status === 'active')
-
-                                    <form method="POST" action="{{ route('licenses.suspend', $license) }}" onsubmit="return confirm('Suspend this license?');">
-
-                                        @csrf
-
-                                        <button class="btn btn-sm btn-ghost" type="submit">Suspend</button>
-
-                                    </form>
-
-                                    <form method="POST" action="{{ route('licenses.revoke', $license) }}" onsubmit="return confirm('Revoke this license? All active installs will be deactivated on the portal.');">
-
-                                        @csrf
-
-                                        <button class="btn btn-sm btn-danger" type="submit">Revoke</button>
-
-                                    </form>
-
-                                @elseif ($license->status === 'suspended')
-
-                                    <form method="POST" action="{{ route('licenses.reactivate', $license) }}">
-
-                                        @csrf
-
-                                        <button class="btn btn-sm" type="submit">Reactivate</button>
-
-                                    </form>
-
-                                    <form method="POST" action="{{ route('licenses.revoke', $license) }}" onsubmit="return confirm('Revoke this license permanently?');">
-
-                                        @csrf
-
-                                        <button class="btn btn-sm btn-danger" type="submit">Revoke</button>
-
-                                    </form>
-
-                                @elseif ($license->status === 'revoked')
-
-                                    <form method="POST" action="{{ route('licenses.reactivate', $license) }}" onsubmit="return confirm('Restore this license to active? Customer must activate/revalidate ERP again.');">
-
-                                        @csrf
-
-                                        <button class="btn btn-sm" type="submit">Restore</button>
-
-                                    </form>
-
-                                @endif
-
-                            </div>
-
-                        </td>
+                        <td><a class="btn btn-sm" href="{{ route('licenses.show', $license) }}">View</a></td>
 
                     </tr>
 

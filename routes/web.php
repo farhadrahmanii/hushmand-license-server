@@ -21,6 +21,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 Route::middleware('auth')->group(function (): void {
     Route::get('/licenses', [LicenseController::class, 'index'])->name('licenses.index');
     Route::get('/licenses/create', [LicenseController::class, 'create'])->name('licenses.create');
+    Route::get('/licenses/{license}', [LicenseController::class, 'show'])->name('licenses.show');
     Route::post('/licenses', [LicenseController::class, 'store'])->name('licenses.store');
     Route::post('/licenses/{license}/revoke', [LicenseController::class, 'revoke'])->name('licenses.revoke');
     Route::post('/licenses/{license}/suspend', [LicenseController::class, 'suspend'])->name('licenses.suspend');
