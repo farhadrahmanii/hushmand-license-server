@@ -1,6 +1,9 @@
+@php
+    $triggerClass = ! empty($danger) ? 'btn-danger' : (! empty($ghost) ? 'btn-ghost' : '');
+@endphp
 <button
     type="button"
-    class="btn btn-sm {{ $buttonClass ?? '' }}"
+    class="btn btn-sm {{ $triggerClass }} {{ $buttonClass ?? '' }}"
     data-admin-password-trigger
     data-admin-password-action="{{ $action }}"
     data-admin-password-title="{{ $title ?? $label }}"
