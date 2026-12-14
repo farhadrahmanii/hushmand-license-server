@@ -1,9 +1,6 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: hushmand/license-server:latest
+    image: ghcr.io/farhadrahmanii/hushmand-license-server:latest
     container_name: hushmand_license_server
     restart: unless-stopped
     ports:
