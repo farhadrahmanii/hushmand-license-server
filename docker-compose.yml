@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hushmand/license-server:latest
+    container_name: hushmand_license_server
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - APP_NAME=HushmandLicenseServer
+      - APP_ENV=production
+      - APP_KEY=base64:your-app-key-here-generate-with-artisan-key-generate
+      - APP_DEBUG=false
+      - APP_URL=http://localhost:8080
+      - DB_CONNECTION=sqlite
+      - DB_DATABASE=/var/www/html/database/database.sqlite
+      - SESSION_DRIVER=file
+      - CACHE_STORE=file
+      - QUEUE_CONNECTION=sync
+    volumes:
+      - app-storage:/var/www/html/storage
+      - app-database:/var/www/html/database
+
+volumes:
+  app-storage:
+  app-database:
