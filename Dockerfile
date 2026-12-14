@@ -26,17 +26,14 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy ONLY composer files first to leverage Docker cache for dependencies
-COPY composer.json composer.lock ./
-
-# Install composer dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --verbose
-
-# Copy the rest of the application files
+# Copy application files first so composer can inspect autoload / psr-4 paths
 COPY . /var/www/html
 
-# Run post-install scripts / package discovery
-RUN composer dump-autoload --optimize
+# Remove local vendor folder if it exists
+RUN rm -rf /var/www/html/vendor
+
+# Install composer dependencies
+RUN composer install --no-dev --optimize-autoloader --no-interaction --verbose
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
