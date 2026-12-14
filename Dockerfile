@@ -26,14 +26,14 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy application files first so composer can inspect autoload / psr-4 paths
+# Copy application files
 COPY . /var/www/html
 
-# Remove local vendor folder if it exists
-RUN rm -rf /var/www/html/vendor
+# Remove vendor and composer.lock to regenerate clean vendor matching PHP 8.3 inside container
+RUN rm -rf /var/www/html/vendor /var/www/html/composer.lock
 
-# Install composer dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction --verbose
+# Update / Install composer dependencies cleanly
+RUN composer update --no-dev --optimize-autoloader --no-interaction --verbose
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
