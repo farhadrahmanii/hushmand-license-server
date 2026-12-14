@@ -26,14 +26,17 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy application files (excluding vendor via .dockerignore or we copy everything)
-COPY . /var/www/html
-
-# Ensure vendor is removed if it was copied from local Windows machine, letting composer install build fresh for Linux
-RUN rm -rf /var/www/html/vendor
+# Copy ONLY composer files first to leverage Docker cache for dependencies
+COPY composer.json composer.lock ./
 
 # Install composer dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction --verbose
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --verbose
+
+# Copy the rest of the application files
+COPY . /var/www/html
+
+# Run post-install scripts / package discovery
+RUN composer dump-autoload --optimize
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
